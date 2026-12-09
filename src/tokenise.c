@@ -221,6 +221,7 @@ static int row(const bst_tok *t, int i, int *state, unsigned *handler, int *next
 static void word_out(bst_tok *t);
 static int dotted_out(bst_tok *t);
 static int number_out(bst_tok *t);
+static int lead_number_out(bst_tok *t);
 static int one_digit_out(bst_tok *t);
 static int groups_out(bst_tok *t);
 static int sepnum_out(bst_tok *t);
@@ -348,6 +349,7 @@ static int handler(bst_tok *t, unsigned h, int c) {
     case BST_H_PUNCTOUT: punct_out(t, c); return 1;
     case BST_H_DOTOUT:   dot_out(t, c); return 1;
     case BST_H_ONEDIGIT: return one_digit_out(t);
+    case BST_H_LEADNUM:  return lead_number_out(t);
     case BST_H_WORD:     unread(t, 1); word_out(t); return 1;
     case BST_H_NUMBER:   return number_out(t);
     case BST_H_DOTTED:   return dotted_out(t);
@@ -572,6 +574,31 @@ static int one_digit_out(bst_tok *t) {
     return 1;
 }
 
+/* Where the machine ends up when no other row took a run of digits with a
+   separator in it, "3 12" or "10:30" or "1/2": the digits at the front are
+   said as a number and everything after them is given back, so the separator
+   and what follows are read again as the next unit. A run that does not open
+   on a digit has its first character said by name instead. It always takes
+   the run, which is what keeps the machine from going round for ever. */
+static int lead_number_out(bst_tok *t) {
+    int p = t->start;
+    t->prevkind = t->kind;
+    t->kind = 10;
+    if (!is_digit(t, t->ring[p])) {
+        say_char(t, t->ring[p]);
+        unread(t, t->cur - p);
+        return 1;
+    }
+    int e = p + 1;
+    while (is_digit(t, t->ring[e])) e++;
+    unread(t, t->cur - (e - 1));
+    if (t->img->t.num_silent) return 1;   /* as in number_out */
+    int n = t->cur - p + 1;
+    bst_say_number(t, t->ring + p, n);
+    if (t->money) say_currency(t, t->ring + p, n);
+    return 1;
+}
+
 static int number_out(bst_tok *t) {
     unread(t, 1);
     while (t->cur >= t->start && !is_digit(t, t->ring[t->cur])) unread(t, 1);
@@ -706,11 +733,14 @@ static int sepnum_out(bst_tok *t) {
         if (first && t->img->t.sepnum_first_three && len != 3 &&
             q <= t->cur && t->ring[q] == ',') {
             /* The build gives up here: the first group is said and the rest
-               of the text never reaches the machine. */
+               of the text never reaches the machine. The stop the reader adds
+               after the text still does, even when the machine had already
+               read it as a separator, or the phrase would never close. */
             bst_say_number(t, t->ring + p, len);
             if (t->money) say_currency(t, t->ring + p, len);
             t->push = 0;
             t->tp = t->tn;
+            t->tail = 0;
             t->prevkind = t->kind;
             t->kind = 6;
             return 1;

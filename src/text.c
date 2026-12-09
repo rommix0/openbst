@@ -80,6 +80,7 @@ const bst_tabmap BST_MAP_1995 = {
         [BST_H_DASH2]    = 0x10007650, [BST_H_ORDINAL]  = 0x10009930,
         [BST_H_ORDEMIT]  = 0x10001B00, [BST_H_PUNCTOUT] = 0x100070A0,
         [BST_H_DOTOUT]   = 0x100074F0,
+        [BST_H_LEADNUM]  = 0x10006250,
     },
     .s = {
         [BST_S_POINT]     = 0x1002E7A0, [BST_S_DOLLARS] = 0x1002E780, [BST_S_DOLLAR] = 0x1002E77C,
@@ -180,6 +181,7 @@ const bst_tabmap BST_MAP_1998_ENG = {
         [BST_H_DASH2]    = 0x0000a6ca, [BST_H_ORDINAL]  = 0x000083fa,
         [BST_H_ORDEMIT]  = 0x0000c054, [BST_H_PUNCTOUT] = 0x0000a2e4,
         [BST_H_DOTOUT]   = 0x0000a5ba,
+        [BST_H_LEADNUM]  = 0x00009898,
     },
     .s = {
         [BST_S_DOLLARS] = 0x001023A4, [BST_S_DOLLAR] = 0x001023A0, [BST_S_AND]      = 0x001023a8,
@@ -331,6 +333,7 @@ const bst_tabmap BST_MAP_1998_DUT = {
         [BST_H_SPACE] = 0x000074cc,
         [BST_H_TILDE] = 0x000075d4,
         [BST_H_WORD] = 0x00009a7e,
+        [BST_H_LEADNUM]  = 0x0000896e,
     },
 };
 
@@ -471,6 +474,7 @@ const bst_tabmap BST_MAP_1998_FRN = {
         [BST_H_SPACE] = 0x000072f8,
         [BST_H_TILDE] = 0x000074d2,
         [BST_H_WORD] = 0x00009a90,
+        [BST_H_LEADNUM]  = 0x00008980,
     },
 };
 
@@ -602,6 +606,7 @@ const bst_tabmap BST_MAP_1998_GRM = {
         [BST_H_SPACE] = 0x00007eee,
         [BST_H_TILDE] = 0x00007ff6,
         [BST_H_WORD] = 0x0000a504,
+        [BST_H_LEADNUM]  = 0x000093f4,
     },
 };
 
@@ -733,6 +738,7 @@ const bst_tabmap BST_MAP_1998_ITL = {
         [BST_H_SPACE] = 0x00007600,
         [BST_H_TILDE] = 0x00007708,
         [BST_H_WORD] = 0x00009c76,
+        [BST_H_LEADNUM]  = 0x00008b66,
     },
 };
 
@@ -866,6 +872,7 @@ const bst_tabmap BST_MAP_1998_SPN = {
         [BST_H_SPACE] = 0x000077f2,
         [BST_H_TILDE] = 0x000078fa,
         [BST_H_WORD] = 0x00009de2,
+        [BST_H_LEADNUM]  = 0x00008cd2,
     },
 };
 
@@ -974,6 +981,7 @@ const bst_tabmap BST_MAP_2006_ENG = {
         [BST_H_DASH2]    = 0x1000BF80, [BST_H_ORDINAL]  = 0x1000ED10,
         [BST_H_ORDEMIT]  = 0x1000A830, [BST_H_PUNCTOUT] = 0x1000B9F0,
         [BST_H_DOTOUT]   = 0x1000BE30,
+        [BST_H_LEADNUM]  = 0x100098A0,
     },
     .s = {
         [BST_S_POINT]     = 0x100799F4, [BST_S_DOLLARS] = 0x100799D4, [BST_S_DOLLAR] = 0x100799D0,
@@ -1171,6 +1179,7 @@ const bst_tabmap BST_MAP_2006_ARA = {
         [BST_H_SPACE] = 0x1000DCE0,
         [BST_H_TILDE] = 0x1000DEB0,
         [BST_H_WORD] = 0x10001A80,
+        [BST_H_LEADNUM]  = 0x10008A00,
     },
     .s = {
         [BST_S_AND] = 0x100207E8,
@@ -1376,6 +1385,7 @@ const bst_tabmap BST_MAP_2006_DUT = {
         [BST_H_SPACE] = 0x1000CFE0,
         [BST_H_TILDE] = 0x1000D180,
         [BST_H_WORD] = 0x10001C00,
+        [BST_H_LEADNUM]  = 0x10007F70,
     },
     .s = {
         [BST_S_AND] = 0x1002EF64,
@@ -1587,6 +1597,7 @@ const bst_tabmap BST_MAP_2006_FRE = {
         [BST_H_SPACE] = 0x1000D4D0,
         [BST_H_TILDE] = 0x1000D780,
         [BST_H_WORD] = 0x10001F10,
+        [BST_H_LEADNUM]  = 0x100085C0,
     },
     .s = {
         [BST_S_AND] = 0x1001BE0C,
@@ -1796,6 +1807,7 @@ const bst_tabmap BST_MAP_2006_GER = {
         [BST_H_SPACE] = 0x1000E140,
         [BST_H_TILDE] = 0x1000E2E0,
         [BST_H_WORD] = 0x10001DE0,
+        [BST_H_LEADNUM]  = 0x10008FB0,
     },
     .s = {
         [BST_S_AND] = 0x1002CE50,
@@ -1995,6 +2007,7 @@ const bst_tabmap BST_MAP_2006_GRE = {
         [BST_H_SPACE] = 0x1000D020,
         [BST_H_TILDE] = 0x1000D1C0,
         [BST_H_WORD] = 0x10001CA0,
+        [BST_H_LEADNUM]  = 0x10008030,
     },
     .s = {
         [BST_S_AND] = 0x1001EDC0,
@@ -2177,6 +2190,7 @@ const bst_tabmap BST_MAP_2006_HEB = {
         [BST_H_SPACE] = 0x1000D500,
         [BST_H_TILDE] = 0x1000D6B0,
         [BST_H_WORD] = 0x10001AC0,
+        [BST_H_LEADNUM]  = 0x10008550,
     },
     .s = {
         [BST_S_AND] = 0x1001F604,
@@ -2378,6 +2392,7 @@ const bst_tabmap BST_MAP_2006_ITA = {
         [BST_H_SPACE] = 0x1000D2F0,
         [BST_H_TILDE] = 0x1000D490,
         [BST_H_WORD] = 0x10001BB0,
+        [BST_H_LEADNUM]  = 0x10008020,
     },
     .s = {
         [BST_S_AND] = 0x1001F86C,
@@ -2564,6 +2579,7 @@ const bst_tabmap BST_MAP_2006_JPN = {
         [BST_H_SPACE] = 0x1000D0B0,
         [BST_H_TILDE] = 0x1000D260,
         [BST_H_WORD] = 0x10001CA0,
+        [BST_H_LEADNUM]  = 0x10008160,
     },
     .s = {
         [BST_S_AND] = 0x1001A3A4,
@@ -2979,6 +2995,7 @@ const bst_tabmap BST_MAP_2006_POR = {
         [BST_H_SPACE] = 0x1000CF80,
         [BST_H_TILDE] = 0x1000D120,
         [BST_H_WORD] = 0x10001B30,
+        [BST_H_LEADNUM]  = 0x10007EA0,
     },
     .s = {
         [BST_S_AND] = 0x100221A0,
@@ -3096,6 +3113,7 @@ const bst_tabmap BST_MAP_2006_RUS = {
         [BST_H_SPACE] = 0x1000EB40,
         [BST_H_TILDE] = 0x1000ED40,
         [BST_H_WORD] = 0x100014F0,
+        [BST_H_LEADNUM]  = 0x10009000,
     },
     .in_map = {
         0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
@@ -3375,6 +3393,7 @@ const bst_tabmap BST_MAP_2006_SPA = {
         [BST_H_SPACE] = 0x1000D590,
         [BST_H_TILDE] = 0x1000D730,
         [BST_H_WORD] = 0x10001E50,
+        [BST_H_LEADNUM]  = 0x100083B0,
     },
     .s = {
         [BST_S_AND] = 0x10018924,
