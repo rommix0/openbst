@@ -31,6 +31,25 @@ test: all oracle
 	if [ $$fail -eq 0 ]; then echo "all tests passed"; \
 	else echo "$$fail test scripts failed"; exit 1; fi
 
+# The library as WebAssembly, for the browser page in web/: build/web/bst.js
+# and bst.wasm, the ten calls exported as they are. The self-test is built the
+# same way and run under node first, so a wasm build that moves a sample is
+# never written out. Needs Emscripten (emcc) and node.
+EMCC ?= emcc
+WEBSRC := $(wildcard src/*.c src/data/*.c)
+WEBFLAGS := -O2 -std=gnu11 -Iinclude -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1MB
+
+web: $(WEBSRC) tools/synth/selftest.c
+	@mkdir -p $(BUILD)/web
+	$(EMCC) $(WEBFLAGS) $(WEBSRC) tools/synth/selftest.c -sNODERAWFS=1 -o $(BUILD)/web/selftest.js
+	node $(BUILD)/web/selftest.js tests/golden.txt
+	$(EMCC) $(WEBFLAGS) $(WEBSRC) -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createBst \
+	    -sENVIRONMENT=web -sFILESYSTEM=0 \
+	    -sEXPORTED_FUNCTIONS=_bst_builds,_bst_open,_bst_close,_bst_rate,_bst_set,_bst_get,_bst_length,_bst_say,_malloc,_free \
+	    -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAP16,HEAPU32,UTF8ToString,stringToNewUTF8 \
+	    -o $(BUILD)/web/bst.js
+	cp web/index.html $(BUILD)/web/
+
 PREFIX ?= /usr/local
 DESTDIR ?=
 
@@ -48,4 +67,4 @@ clean:
 	$(MAKE) -C tools/synth clean
 	$(MAKE) -C tools/oracle clean
 
-.PHONY: all oracle lift selftest golden test install clean
+.PHONY: all oracle lift selftest golden test web install clean

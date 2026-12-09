@@ -1,10 +1,10 @@
 # BeSTspeech
 
-A from-scratch reimplementation of the Berkeley Speech Technologies formant
-synthesizer and text-to-speech front end, the engine sold as BeSTspeech and
-shipped in HumanWare's Keynote GOLD. It builds anywhere a C compiler runs, it
-speaks twenty builds across thirteen languages, and it is measured against the
-original binaries sample for sample rather than by ear.
+A from-scratch reimplementation of the Berkeley Speech Technologies LPC
+(linear predictive) synthesizer and text-to-speech front end, the engine sold
+as BeSTspeech and shipped in HumanWare's Keynote GOLD. It builds anywhere a C
+compiler runs, it speaks twenty builds across thirteen languages, and it is
+measured against the original binaries sample for sample rather than by ear.
 
 Nothing of the original code is used. The tables are, and where they came from
 is set out under Licence below.
@@ -72,6 +72,13 @@ That writes `build/libbst.a`, `build/libbst.so` and `build/bstspeak`. There
 are no dependencies beyond a C compiler and make; it is built here with both
 gcc and clang, which produce the same samples.
 
+`make web` builds the library as WebAssembly with Emscripten, for the
+browser page in `web`: `build/web` then holds `index.html`, `bst.js` and
+`bst.wasm`, ready to serve. It builds the self-test the same way and runs it
+under node first, so it needs node as well, and a wasm build that moves a
+sample is never written out. The page converts what is typed into each
+build's own code page before handing it over.
+
 `make install PREFIX=/usr/local` installs the library, `bst.h` and the
 command. With Nix, `nix build` builds the same thing and runs the self-test on
 the way, `nix run .` is `bstspeak`, and `nix develop` is the shell the
@@ -107,6 +114,15 @@ over a caller's copy of an original binary instead of the tables compiled in,
 which is what the lift and its test compare against; the six 1998 builds keep
 their excitation and gain tables in the core module all of them share, so
 those need `bst_open_images` with that module as well.
+
+## Credits
+
+openbst was written by Stanislaw Przedzinkowski; this is a fork of his
+[Mudb0y/openbst](https://github.com/Mudb0y/openbst).
+
+The original PC DLLs this project was measured against, and without which it
+could not have been done, were found by Anthony Bartman
+([rommix0](https://github.com/rommix0)).
 
 ## Licence
 
@@ -149,7 +165,7 @@ is already what it produces.
 
 `include` is the public header and the internal ones. `src` is the engine, a
 file to a stage, with `src/speak.c` as the front end over them and `src/data`
-as the tables. `tests` is thirty-four scripts. `tools/synth` builds the library and
+as the tables. `tests` is thirty-four scripts. `web` is the browser page `make web` builds for. `tools/synth` builds the library and
 its drivers, `tools/oracle` runs the original binaries to compare against -- the 32-bit
 one, the 16-bit one that drives a language module, and `kngoracle`, which
 drives the 1998 lattice itself -- and

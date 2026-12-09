@@ -1,10 +1,11 @@
 # openbst
 
-A from-scratch reimplementation of the Berkeley Speech Technologies formant
-synthesizer, the engine sold as BeSTspeech and shipped in HumanWare's Keynote
-GOLD. Twenty builds across thirteen languages in three generations. `README.md`
-says what it is, what it speaks, how exact it is and how it is laid out; read it
-before touching anything, and keep it true when something moves.
+A from-scratch reimplementation of the Berkeley Speech Technologies LPC
+(linear predictive) synthesizer, the engine sold as BeSTspeech and shipped in
+HumanWare's Keynote GOLD. Twenty builds across thirteen languages in three
+generations. `README.md` says what it is, what it speaks, how exact it is and
+how it is laid out; read it before touching anything, and keep it true when
+something moves.
 
 The directory is still called `reb32`. The project is openbst.
 

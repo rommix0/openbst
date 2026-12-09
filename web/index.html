@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeSTspeech</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+	output { min-width: 2.5em; }
+</style>
+</head>
+<body>
+<h1>BeSTspeech</h1>
+<p>The Berkeley Speech Technologies LPC (linear predictive) synthesizer and text-to-speech front end, sold as BeSTspeech and
+shipped in HumanWare's Keynote GOLD, running in your browser as WebAssembly. It is a from-scratch reimplementation
+in C, measured against the original binaries sample for sample: twenty builds across thirteen languages in three
+generations (1995, 1998 and 2006). <a href="https://github.com/rommix0/openbst">Source on GitHub</a>.</p>
+<p>Written by Stanislaw Przedzinkowski (<a href="https://github.com/Mudb0y/openbst">original repository</a>).
+	The original PC DLLs that made this project possible were found by Anthony Bartman
+(<a href="https://github.com/rommix0">rommix0</a>).</p>
+
+<div class="row">
+	<label>Build <select id="build"></select></label>
+	<button id="stop" type="button">Stop</button>
+</div>
+<p id="status" role="status">Loading the synthesizer…</p>
+
+<section>
+	<h2>Speak</h2>
+	<textarea id="text" rows="5" aria-label="Text to speak"></textarea>
+	<div class="row">
+		<button id="speak" class="go" type="button" disabled>Speak</button>
+		<button id="save" type="button" disabled>Save WAV</button>
+		<button id="example" type="button">Example text</button>
+	</div>
+	<div class="row">
+		<label>Pitch <input id="pitch" type="range" min="32" max="160" step="1"></label> <output id="pitch-out"></output>
+		<label>Top <input id="top" type="range" min="96" max="240" step="1"></label> <output id="top-out"></output>
+	</div>
+	<div class="row">
+		<label>Level <input id="level" type="range" min="0" max="15" step="1"></label> <output id="level-out"></output>
+		<label>Slower <input id="rate" type="range" min="0" max="150" step="1"></label> <output id="rate-out"></output>
+		<label id="voice-label">Voice <select id="voice"></select></label>
+		<button id="reset" type="button">Reset voice</button>
+	</div>
+	<details>
+		<summary>About the settings and the text</summary>
+		<p><b>Pitch</b> and <b>top</b> are the lowest and highest the intonation contour reaches; <b>level</b> is how
+			much a phrase rises and falls. <b>Slower</b> stretches every duration by that many percent. The 1995 and
+			1998 builds have seven voices; the 2006 builds have one.</p>
+		<p>Each build reads text in its own code page, as the original did, and the page converts what you type:
+			DOS code page 437 for 1995 and 1998, Windows 1252 for the western 2006 builds, 1253 for Greek, 1256 for
+			Arabic, 1251 for Russian, DOS 852 for Polish and DOS 862 for Hebrew (which also reads romanized text).
+			Japanese reads romaji. In the 2006 builds a comma ends what is said and a full stop does not, so the examples use stops. Characters a build has no code for are dropped, or spoken without their accent.</p>
+		<p>The 1998 English, Dutch, Italian and Spanish modules misread digits, and this copies them faithfully: English says each
+			digit as the one below it and drags "0" and "10" out into seconds of noise, Italian and Spanish read the wrong table, and Dutch
+			slips in the teens. French and German are right. Spell numbers out as words for those builds.</p>
+		<p>The tables compiled into it are read out of Berkeley Speech Technologies' binaries and remain their
+			work and later HumanWare's; see the
+			<a href="https://github.com/rommix0/openbst/blob/master/LICENSE">LICENSE</a>.</p>
+	</details>
+</section>
+
+<script type="module">
+import createBst from "./bst.js";
+
+const NAMES = {
+	"1995": "1995 English", "1998ENG": "1998 English", "1998DUT": "1998 Dutch", "1998FRN": "1998 French",
+	"1998GRM": "1998 German", "1998ITL": "1998 Italian", "1998SPN": "1998 Spanish",
+	"2006ARA": "2006 Arabic", "2006DUT": "2006 Dutch", "2006ENG": "2006 English", "2006FRE": "2006 French",
+	"2006GER": "2006 German", "2006GRE": "2006 Greek", "2006HEB": "2006 Hebrew", "2006ITA": "2006 Italian",
+	"2006JPN": "2006 Japanese (romaji)", "2006POL": "2006 Polish", "2006POR": "2006 Portuguese",
+	"2006RUS": "2006 Russian", "2006SPA": "2006 Spanish",
+};
+const EXAMPLES = {
+	ENG: "Hello. I am BeSTspeech. I am a speech synthesizer from Berkeley Speech Technologies. It is half past ten.",
+	DUT: "Goedendag. Ik ben een spraaksynthesizer. Het is half elf.",
+	FRN: "Bonjour. Je suis un synthétiseur de parole. Il est dix heures et demie.",
+	FRE: "Bonjour. Je suis un synthétiseur de parole. Il est dix heures et demie.",
+	GRM: "Guten Tag. Wie geht es Ihnen? Ich bin ein Sprachsynthesizer. Es ist halb elf.",
+	GER: "Guten Tag. Wie geht es Ihnen? Ich bin ein Sprachsynthesizer. Es ist halb elf.",
+	ITL: "Buongiorno. Sono un sintetizzatore vocale. Sono le dieci e mezza.",
+	ITA: "Buongiorno. Sono un sintetizzatore vocale. Sono le dieci e mezza.",
+	SPN: "Buenos días. Soy un sintetizador de voz. Son las diez y media señor.",
+	SPA: "Buenos días. Soy un sintetizador de voz. Son las diez y media señor.",
+	POR: "Bom dia. Eu sou um sintetizador de voz. São dez e meia.",
+	POL: "Dzień dobry. Jestem syntezatorem mowy. Jest wpół do jedenastej.",
+	GRE: "Καλημέρα. Είμαι ένας συνθέτης φωνής.",
+	RUS: "Добрый день. Я синтезатор речи.",
+	ARA: "مرحبا. كيف حالك؟",
+	HEB: "שלום. מה שלומך?",
+	JPN: "konnichiwa. ogenki desu ka. watashi wa onsei gousei desu.",
+};
+
+// Each build's code page, as a map from a character to its byte. TextDecoder knows the Windows pages, so
+// those are built by decoding every byte; the DOS pages it does not know are written out, letters only.
+const CP437 = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»";
+function fromList(list, at) {
+	const m = new Map();
+	[...list].forEach((c, i) => m.set(c, at + i));
+	return m;
+}
+function windows(label) {
+	const m = new Map(), dec = new TextDecoder(label);
+	for (let b = 0x80; b < 0x100; b++) {
+		const c = dec.decode(Uint8Array.of(b));
+		if (c !== "�" && !m.has(c)) m.set(c, b);
+	}
+	return m;
+}
+function codepage(build) {
+	const lang = build.slice(-3);
+	if (build < "2006") return new Map([...fromList(CP437, 0x80), ["ß", 0xE1]]);
+	if (lang === "HEB") return fromList("אבגדהוזחטיךכלםמןנסעףפץצקרשת", 0x80);   // DOS 862
+	if (lang === "POL") return new Map(Object.entries({   // DOS 852
+		"ą": 0xA5, "Ą": 0xA4, "ć": 0x86, "Ć": 0x8F, "ę": 0xA9, "Ę": 0xA8, "ł": 0x88, "Ł": 0x9D, "ń": 0xE4,
+		"Ń": 0xE3, "ó": 0xA2, "Ó": 0xE0, "ś": 0x98, "Ś": 0x97, "ź": 0xAB, "Ź": 0x8D, "ż": 0xBE, "Ż": 0xBD }));
+	return windows({ GRE: "windows-1253", ARA: "windows-1256", RUS: "windows-1251" }[lang] ?? "windows-1252");
+}
+
+// The text as the build's bytes: ASCII as it is, a character in the code page as its byte, anything else
+// without its accent if that leaves ASCII, and otherwise dropped. Control bytes are dropped too.
+function encode(text, cp) {
+	const out = [];
+	for (const c of text.normalize("NFC")) {
+		const u = c.codePointAt(0);
+		if (u === 10 || u === 13 || u === 9) out.push(32);
+		else if (u >= 0x20 && u < 0x7F) out.push(u);
+		else if (cp.has(c)) out.push(cp.get(c));
+		else {
+			const base = c.normalize("NFD")[0].codePointAt(0);
+			if (base >= 0x20 && base < 0x7F) out.push(base);
+		}
+	}
+	return Uint8Array.from(out);
+}
+
+const $ = (id) => document.getElementById(id);
+function report(text, isError) {
+	$("status").textContent = text;
+	$("status").classList.toggle("error", isError);
+}
+
+let m;
+try {
+	m = await createBst();
+} catch (e) {
+	report(`The synthesizer didn't load: ${e.message}`, true);
+	throw e;
+}
+
+const builds = (() => {
+	const count = m._bst_builds(0, 0), p = m._malloc(4 * count);
+	m._bst_builds(p, count);
+	const names = [...m.HEAPU32.subarray(p >> 2, (p >> 2) + count)].map((s) => m.UTF8ToString(s));
+	m._free(p);
+	return names;
+})();
+$("build").replaceChildren(...builds.map((b) => new Option(NAMES[b] ?? b, b)));
+$("build").value = "2006ENG";
+$("voice").replaceChildren(...[0, 1, 2, 3, 4, 5, 6].map((v) => new Option(String(v), v)));
+
+const SETTINGS = ["pitch", "top", "level", "rate", "voice"];
+const names = Object.fromEntries(SETTINGS.map((s) => [s, m.stringToNewUTF8(s)]));
+let h = 0, cp, defaults;
+
+function show() {
+	for (const s of ["pitch", "top", "level", "rate"]) $(`${s}-out`).value = $(s).value;
+}
+function setControls(v) {
+	for (const s of SETTINGS) $(s).value = v[s];
+	show();
+}
+function open(build) {
+	if (h) m._bst_close(h);
+	const p = m.stringToNewUTF8(build);
+	h = m._bst_open(p);
+	m._free(p);
+	if (!h) throw new Error(`no build named ${build}`);
+	cp = codepage(build);
+	defaults = Object.fromEntries(SETTINGS.map((s) => [s, m._bst_get(h, names[s])]));
+	setControls(defaults);
+	$("voice-label").hidden = build >= "2006";
+	$("text").value = EXAMPLES[build === "1995" ? "ENG" : build.slice(-3)] ?? EXAMPLES.ENG;
+}
+
+open($("build").value);
+$("speak").disabled = $("save").disabled = false;
+report("Ready.", false);
+
+$("build").onchange = () => open($("build").value);
+$("example").onclick = () => { const b = $("build").value; $("text").value = EXAMPLES[b === "1995" ? "ENG" : b.slice(-3)] ?? EXAMPLES.ENG; };
+$("reset").onclick = () => setControls(defaults);
+for (const s of ["pitch", "top", "level", "rate"]) $(s).oninput = show;
+
+let ctx, playing;
+function stop() {
+	if (playing) playing.stop();
+	playing = null;
+}
+$("stop").onclick = stop;
+
+function synthesize() {
+	for (const s of SETTINGS) m._bst_set(h, names[s], +$(s).value);
+	const bytes = encode($("text").value, cp);
+	const t = m._malloc(bytes.length + 1);
+	m.HEAPU8.set(bytes, t);
+	m.HEAPU8[t + bytes.length] = 0;
+	try {
+		const n = m._bst_length(h, t);
+		if (n < 0) throw new Error("the text was refused");
+		const p = m._malloc(2 * Math.max(n, 1));
+		try {
+			const got = m._bst_say(h, t, p, n);
+			return m.HEAP16.slice(p >> 1, (p >> 1) + Math.max(got, 0));
+		} finally {
+			m._free(p);
+		}
+	} finally {
+		m._free(t);
+	}
+}
+
+function run(then) {
+	const t0 = performance.now(), rate = m._bst_rate(h);
+	let pcm;
+	try {
+		pcm = synthesize();
+	} catch (e) {
+		report(`The synthesizer stopped: ${e.message}.`, true);
+		return;
+	}
+	report(`${(pcm.length / rate).toFixed(1)} s of sound at ${rate} Hz, made in ${(performance.now() - t0).toFixed(0)} ms.`, false);
+	then(pcm, rate);
+}
+
+$("speak").onclick = () => run((pcm, rate) => {
+	stop();
+	ctx ??= new AudioContext();
+	const buf = ctx.createBuffer(1, Math.max(pcm.length, 1), rate);
+	buf.copyToChannel(Float32Array.from(pcm, (s) => s / 32768), 0);
+	playing = ctx.createBufferSource();
+	playing.buffer = buf;
+	playing.connect(ctx.destination);
+	playing.start();
+});
+
+$("save").onclick = () => run((pcm, rate) => {
+	const v = new DataView(new ArrayBuffer(44 + 2 * pcm.length));
+	const tag = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+	tag(0, "RIFF"); v.setUint32(4, 36 + 2 * pcm.length, true); tag(8, "WAVEfmt ");
+	v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+	v.setUint32(24, rate, true); v.setUint32(28, 2 * rate, true);
+	v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+	tag(36, "data"); v.setUint32(40, 2 * pcm.length, true);
+	pcm.forEach((s, i) => v.setInt16(44 + 2 * i, s, true));
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
+	a.download = `bst-${$("build").value}.wav`;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+</script>
+</body>
+</html>
