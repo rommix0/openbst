@@ -1,5 +1,7 @@
 # BeSTspeech
 
+[Try it out in the browser](https://rommix0.github.io/openbst/)
+
 A from-scratch reimplementation of the Berkeley Speech Technologies LPC
 (linear predictive) synthesizer and text-to-speech front end, the engine sold
 as BeSTspeech and shipped in HumanWare's Keynote GOLD. It builds anywhere a C
